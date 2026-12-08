@@ -3,7 +3,7 @@ import yfinance as yf
 import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
-import warnings
+import math
 
 
 def load_stocks():
@@ -15,5 +15,27 @@ def load_stocks():
     
     return spy
 
+
+def returns_calculation(stocks):
+
+    """Load up the stock dataframe, extract the prices for each, and calculate the logrhimic close."""
+
+    #Open and close from prices for stocks
+    prices = stocks[["Close", "Open"]]
+
+    
+
+    
+
+def main():
+
+    stocks = load_stocks()
+
+    returns_calculation(stocks)
+
+
+if __name__ == "__main__":
+
+    main()
 
 
