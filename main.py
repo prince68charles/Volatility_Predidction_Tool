@@ -32,8 +32,12 @@ def arch_modeling(returns):
 
     """Function will use the arch library to use ARCH and GARCH models to forecast volatility """
 
-    pass
+    #Scale log returns to a percentage
+    returns['Returns'] *= 100
 
+    garch_model = arch_model(y=returns)
+
+    return garch_model
 
 def main():
 
@@ -41,7 +45,9 @@ def main():
 
     log_returns = returns_calculation(stocks)
 
-    
+    garch_returns = arch_modeling(log_returns)
+
+    print(garch_returns.fit())
 
 if __name__ == "__main__":
 
