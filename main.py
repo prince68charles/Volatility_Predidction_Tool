@@ -35,7 +35,7 @@ def arch_modeling(returns):
     #Scale log returns to a percentage
     returns['Returns'] *= 100
 
-    garch_model = arch_model(y=returns)
+    garch_model = arch_model(y=returns, mean="Constant", p=1, q=1)
 
     return garch_model
 
