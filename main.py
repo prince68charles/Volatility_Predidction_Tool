@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from arch import arch_model
 
+
 def load_stocks():
 
     """Load in SPY via the yfinance, and gather the price history"""
@@ -51,17 +52,22 @@ def main():
     fit_garch = garch_returns.fit()
 
     #Forecasting for the future
-    forecast = fit_garch.forecast()
+    forecast = fit_garch.forecast(horizon=30)
 
 
     #Gather both condtional volatility, and variance
     past_days = fit_garch.conditional_volatility
     future = forecast.variance
 
-    
-    
+    x = past_days.index
+    y = past_days.values
 
+    plt.plot(x, y)
+    plt.xlabel("Date")
+    plt.ylabel("Volatitlity (%)")
+    plt.show()
 
+    
 if __name__ == "__main__":
 
     main()
