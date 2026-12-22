@@ -35,7 +35,7 @@ def arch_modeling(returns):
     #Scale log returns to a percentage
     returns['Returns'] *= 100
 
-    garch_model = arch_model(y=returns, mean="Constant", p=1, q=1)
+    garch_model = arch_model(y=returns, mean="Constant", p=1,o=0,q=1)
 
     return garch_model
 
@@ -47,7 +47,20 @@ def main():
 
     garch_returns = arch_modeling(log_returns)
 
-    print(garch_returns.fit())
+    #Past values
+    fit_garch = garch_returns.fit()
+
+    #Forecasting for the future
+    forecast = fit_garch.forecast()
+
+
+    #Gather both condtional volatility, and variance
+    past_days = fit_garch.conditional_volatility
+    future = forecast.variance
+
+    
+    
+
 
 if __name__ == "__main__":
 
