@@ -4,7 +4,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 from arch import arch_model
-
+import math
 
 def load_stocks():
 
@@ -52,20 +52,31 @@ def main():
     fit_garch = garch_returns.fit()
 
     #Forecasting for the future
-    forecast = fit_garch.forecast(horizon=30)
+    forecast = fit_garch.forecast(horizon=60)
 
 
     #Gather both condtional volatility, and variance
     past_days = fit_garch.conditional_volatility
     future = forecast.variance
 
-    x = past_days.index
-    y = past_days.values
+    x_a = past_days.index
+    y_a = past_days.values
 
-    plt.plot(x, y)
+    plt.plot(x_a, y_a)
     plt.xlabel("Date")
     plt.ylabel("Volatitlity (%)")
     plt.show()
+
+    time_series_future = future.iloc[-1]
+
+    x_b = time_series_future.index
+    y_b = np.sqrt(time_series_future.values)
+
+    plt.plot(x_b, y_b)
+    plt.xlabel("Future Day")
+    plt.ylabel("Forecasting")
+    plt.show()
+    
 
     
 if __name__ == "__main__":
