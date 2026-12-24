@@ -59,23 +59,26 @@ def main():
     past_days = fit_garch.conditional_volatility
     future = forecast.variance
 
+    origin_date = future.index[-1]
+    horz = future.shape[1]
+
+    future_dates = x_b = pd.date_range(
+        start=origin_date+ pd.Timedelta(days=1), 
+        periods=horz, 
+        freq="B")
+    
+    time_series_future = future.iloc[-1]
+    time_series_future.index = future_dates
+
     x_a = past_days.index
     y_a = past_days.values
-
-    plt.plot(x_a, y_a)
-    plt.xlabel("Date")
-    plt.ylabel("Volatitlity (%)")
-    plt.show()
-
-    time_series_future = future.iloc[-1]
-
-    x_b = time_series_future.index
+    x_b = time_series_future
     y_b = np.sqrt(time_series_future.values)
 
-    plt.plot(x_b, y_b)
-    plt.xlabel("Future Day")
-    plt.ylabel("Forecasting")
-    plt.show()
+
+    
+   
+
     
 
     
