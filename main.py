@@ -66,19 +66,25 @@ def main():
         start=origin_date+ pd.Timedelta(days=1), 
         periods=horz, 
         freq="B")
-    
+ 
     time_series_future = future.iloc[-1]
     time_series_future.index = future_dates
 
     x_a = past_days.index
     y_a = past_days.values
-    x_b = time_series_future
+    x_b = time_series_future.index
     y_b = np.sqrt(time_series_future.values)
 
 
-    
+    plt.figure(figsize=(10,5))
+    plt.plot(x_a, y_a, label = "Historical Volatility", color = "steelblue")
+    plt.plot(x_b, y_b, label="Forecast volatility", color = "darkorange", linestyle ="--")
    
-
+    plt.title("GARCH Volatility: Historical vs. Forecast")
+    plt.ylabel("Volatility (%)")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
     
 
     
