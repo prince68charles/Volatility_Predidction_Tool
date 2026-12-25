@@ -79,14 +79,15 @@ def main():
     plt.figure(figsize=(10,5))
     plt.plot(x_a, y_a, label = "Historical Volatility", color = "steelblue")
     plt.plot(x_b, y_b, label="Forecast volatility", color = "darkorange", linestyle ="--")
-   
+    
+
     plt.title("GARCH Volatility: Historical vs. Forecast")
     plt.ylabel("Volatility (%)")
+    plt.xlabel("Dates")
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.show()
     
-
     
 if __name__ == "__main__":
 
