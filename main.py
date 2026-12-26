@@ -40,6 +40,56 @@ def arch_modeling(returns):
 
     return garch_model
 
+
+def fit_and_forecast(garch_returns):
+
+    """Function will fit and forecast results so we can plot"""
+
+    #Fit model
+    fitted = garch_returns.fit()
+
+    #Forecast 60 days ahead
+    forecast = fitted.forecast(horizon=60)
+
+    condtional_volatility = fitted.conditional_volatility
+    future = forecast.variance
+
+    origin_date = future.index[-1]
+    horz = future.shape[1]
+    
+    future_dates = x_b = pd.date_range(
+            start=origin_date+ pd.Timedelta(days=1), 
+            periods=horz, 
+            freq="B")
+     
+    time_series_future = future.iloc[-1]
+    time_series_future.index = future_dates
+    
+    return time_series_future, condtional_volatility
+
+def plot_data(fitted, forecast):
+
+    historical_dates = fitted.index
+    condtional_volatility = fitted.values
+
+    forecasted_horizion = forecast.index
+    forecasted_volatility = np.sqrt(forecast.values)
+    
+    
+    plt.figure(figsize=(10,5))
+    plt.plot(historical_dates, condtional_volatility, label = "Historical Volatility", color = "steelblue")
+    plt.plot(forecasted_horizion, forecasted_volatility, label="Forecast volatility", color = "darkorange", linestyle ="--")
+        
+    
+    plt.title("GARCH Volatility: Historical vs. Forecast")
+    plt.ylabel("Volatility (%)")
+    plt.xlabel("Dates")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
+
+
 def main():
 
     stocks = load_stocks()
@@ -48,45 +98,10 @@ def main():
 
     garch_returns = arch_modeling(log_returns)
 
-    #Past values
-    fit_garch = garch_returns.fit()
+    future_forecast, past_days = fit_and_forecast(garch_returns)
 
-    #Forecasting for the future
-    forecast = fit_garch.forecast(horizon=60)
-
-
-    #Gather both condtional volatility, and variance
-    past_days = fit_garch.conditional_volatility
-    future = forecast.variance
-
-    origin_date = future.index[-1]
-    horz = future.shape[1]
-
-    future_dates = x_b = pd.date_range(
-        start=origin_date+ pd.Timedelta(days=1), 
-        periods=horz, 
-        freq="B")
- 
-    time_series_future = future.iloc[-1]
-    time_series_future.index = future_dates
-
-    x_a = past_days.index
-    y_a = past_days.values
-    x_b = time_series_future.index
-    y_b = np.sqrt(time_series_future.values)
-
-
-    plt.figure(figsize=(10,5))
-    plt.plot(x_a, y_a, label = "Historical Volatility", color = "steelblue")
-    plt.plot(x_b, y_b, label="Forecast volatility", color = "darkorange", linestyle ="--")
+    plot_data(past_days, future_forecast)
     
-
-    plt.title("GARCH Volatility: Historical vs. Forecast")
-    plt.ylabel("Volatility (%)")
-    plt.xlabel("Dates")
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-    plt.show()
     
     
 if __name__ == "__main__":
