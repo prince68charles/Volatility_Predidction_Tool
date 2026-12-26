@@ -4,7 +4,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 from arch import arch_model
-import math
+
 
 def load_stocks():
 
@@ -12,7 +12,7 @@ def load_stocks():
 
     spy = yf.download("SPY", period = "25y")
 
-    return spy
+    return spy[['Close']]
 
 
 def returns_calculation(stocks):
@@ -20,7 +20,7 @@ def returns_calculation(stocks):
     """Load up the stock dataframe, extract the prices for each, and calculate the logrihmic price."""
 
     #Open and close from prices for stocks
-    prices = stocks[['Close']]
+    prices = stocks.copy()
 
     #Log returns
     prices['Returns'] = np.log(prices["Close"]) - np.log(prices["Close"].shift(1))
@@ -96,6 +96,7 @@ def main():
 
     log_returns = returns_calculation(stocks)
 
+    
     garch_returns = arch_modeling(log_returns)
 
     future_forecast, past_days = fit_and_forecast(garch_returns)
