@@ -89,6 +89,13 @@ def plot_data(fitted, forecast):
     plt.show()
 
 
+def backtesting(stock):
+
+    """Backtesting function to test the usefulness of the volatility prediction model"""
+
+    
+    
+
 
 def main():
 
@@ -96,7 +103,6 @@ def main():
 
     log_returns = returns_calculation(stocks)
 
-    
     garch_returns = arch_modeling(log_returns)
 
     future_forecast, past_days = fit_and_forecast(garch_returns)
