@@ -29,7 +29,7 @@ def returns_calculation(stocks):
     return prices.dropna().drop(columns =["Close"])
 
 
-def arch_modeling(returns):
+def garch_modeling(returns):
 
     """Function will use the arch library to use ARCH and GARCH models to forecast volatility """
 
@@ -89,26 +89,34 @@ def plot_data(fitted, forecast):
     plt.show()
 
 
-def backtesting(stock):
+def backtesting(log_returns):
 
     """Backtesting function to test the usefulness of the volatility prediction model"""
 
-    
-    
+    #Leave out the last 60 days
+    held_out = log_returns.iloc[:-60]
 
+    #Isolate the last 60 days
+    isolated_days = log_returns.iloc[-60:]
+
+    garch_model = garch_modeling(held_out)
+
+    
 
 def main():
 
     stocks = load_stocks()
 
     log_returns = returns_calculation(stocks)
+    backtesting_returns = log_returns.copy()
 
-    garch_returns = arch_modeling(log_returns)
+    garch_returns = garch_modeling(log_returns)
 
     future_forecast, past_days = fit_and_forecast(garch_returns)
 
-    plot_data(past_days, future_forecast)
+    #plot_data(past_days, future_forecast)
     
+    backtesting(backtesting_returns)
     
     
 if __name__ == "__main__":
