@@ -99,9 +99,13 @@ def backtesting(log_returns):
     #Isolate the last 60 days
     isolated_days = log_returns.iloc[-60:]
 
+    #Apply garch model, and forecast and fit it
     garch_model = garch_modeling(held_out)
+    forecasted, fitted =  fit_and_forecast(garch_model)
 
-    
+    #Calculate the relaized movument
+    relaized_variance = sum(np.square(isolated_days.values))
+
 
 def main():
 
