@@ -89,7 +89,7 @@ def plot_data(fitted, forecast):
     plt.show()
 
 
-def backtesting(log_returns):
+def backtest(log_returns):
 
     """Backtesting function to test the usefulness of the volatility prediction model"""
 
@@ -116,7 +116,20 @@ def backtesting(log_returns):
     return relaized_variance, forecasted_variance, absoulte_error
     
 
-    
+def expanding_window_testing(stock):
+
+    """We will use the backtest function to implement an expanding window algorthim to test 300 trading days"""
+
+    results = pd.DataFrame()
+
+    #Intalize columns
+    results["Iteration"] = 0
+    results["Realized Variance"] = 0
+    results["Forecasted Variance"] = 0
+    results["Absoulute Error"] = 0
+
+
+
 
 def main():
 
@@ -131,7 +144,7 @@ def main():
 
     #plot_data(past_days, future_forecast)
     
-    backtesting(backtesting_returns)
+    expanding_window_testing(log_returns)
     
     
 if __name__ == "__main__":
