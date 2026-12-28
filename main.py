@@ -104,7 +104,7 @@ def backtest(log_returns):
     forecasted, fitted =  fit_and_forecast(garch_model)
 
     #Calculate the relaized movument
-    relaized_variance = sum(np.square(isolated_days.values))[0] *10000
+    relaized_variance = sum(np.square(isolated_days.values))[0] * 10000
 
     #Calculate prediction
     forecasted_variance = sum(forecasted.values)
@@ -120,16 +120,25 @@ def expanding_window_testing(stock):
 
     """We will use the backtest function to implement an expanding window algorthim to test 300 trading days"""
 
-    results = pd.DataFrame()
+    lst = []
 
-    #Intalize columns
-    results["Iteration"] = 0
-    results["Realized Variance"] = 0
-    results["Forecasted Variance"] = 0
-    results["Absoulute Error"] = 0
+    for i in range(300, 60, -5):
 
+        results = {}
+    
+        rv,fv,abe = backtest(stock[i])
 
+        results["Iteration"] = i
+        results["Realized Variance"] = rv
+        results["Forecasted Varaince"] = fv
+        results["Absoulte Error"] = abe
 
+        lst.append(results)
+
+    return pd.DataFrame(lst)
+
+   
+        
 
 def main():
 
@@ -143,12 +152,11 @@ def main():
     future_forecast, past_days = fit_and_forecast(garch_returns)
 
     #plot_data(past_days, future_forecast)
+
     
-    expanding_window_testing(log_returns)
+    print(expanding_window_testing(backtesting_returns))
     
     
 if __name__ == "__main__":
 
     main()
-
-
