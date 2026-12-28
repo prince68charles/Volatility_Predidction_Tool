@@ -104,8 +104,19 @@ def backtesting(log_returns):
     forecasted, fitted =  fit_and_forecast(garch_model)
 
     #Calculate the relaized movument
-    relaized_variance = sum(np.square(isolated_days.values))
+    relaized_variance = sum(np.square(isolated_days.values))[0] *10000
 
+    #Calculate prediction
+    forecasted_variance = sum(forecasted.values)
+
+    #How far apart the realized and forecasted variance were
+    absoulte_error = abs(relaized_variance - forecasted_variance)
+
+
+    return relaized_variance, forecasted_variance, absoulte_error
+    
+
+    
 
 def main():
 
