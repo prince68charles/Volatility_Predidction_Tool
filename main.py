@@ -113,9 +113,13 @@ def backtest(log_returns):
     #How far apart the realized and forecasted variance were
     absoulte_error = abs(relaized_variance - forecasted_variance)
 
+    #True sign of the opperation
     sign_error = forecasted_variance - relaized_variance
 
-    return relaized_variance, forecasted_variance, absoulte_error, sign_error
+    #Include Benchmark
+    benchmark = sum(np.square(held_out.iloc[-60:].values))[0] * 10000
+
+    return relaized_variance, forecasted_variance, absoulte_error, sign_error, benchmark
     
 
 def expanding_window_testing(stock):
@@ -127,13 +131,14 @@ def expanding_window_testing(stock):
     for i in range(300, 59, -5):
 
         results = {}    
-        rv,fv,abe,se = backtest(stock[:len(stock)-(i-60)])
+        rv,fv,abe,se, bm = backtest(stock[:len(stock)-(i-60)])
 
         results["Iteration"] = i
         results["Realized Variance"] = rv
         results["Forecasted Varaince"] = fv
         results["Absoulte Error"] = abe
         results["Sign Error"] = se
+        results["Benchmark"] = bm
 
         lst.append(results)
 
@@ -176,9 +181,9 @@ def main():
 
     backtest_restuls = expanding_window_testing(backtesting_returns)
 
-    
     performance_metrics(backtest_restuls)
 
+    print(backtest_restuls)
     
     
 if __name__ == "__main__":
