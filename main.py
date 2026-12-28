@@ -113,8 +113,9 @@ def backtest(log_returns):
     #How far apart the realized and forecasted variance were
     absoulte_error = abs(relaized_variance - forecasted_variance)
 
+    sign_error = forecasted_variance - relaized_variance
 
-    return relaized_variance, forecasted_variance, absoulte_error
+    return relaized_variance, forecasted_variance, absoulte_error, sign_error
     
 
 def expanding_window_testing(stock):
@@ -126,19 +127,39 @@ def expanding_window_testing(stock):
     for i in range(300, 59, -5):
 
         results = {}    
-        rv,fv,abe = backtest(stock[:len(stock)-(i-60)])
+        rv,fv,abe,se = backtest(stock[:len(stock)-(i-60)])
 
         results["Iteration"] = i
         results["Realized Variance"] = rv
         results["Forecasted Varaince"] = fv
         results["Absoulte Error"] = abe
+        results["Sign Error"] = se
 
         lst.append(results)
 
     return pd.DataFrame(lst)
 
-   
+
+def performance_metrics(backtested_dataframe):
+
+    """Implement a MAE, RMSE, and MFE to test the performance of the model"""
+
+    #Find mean of the error
+    n = 1/len(backtested_dataframe)
+    sum_of_error = np.sum(backtested_dataframe["Absoulte Error"])
+    mae = n * sum_of_error
+
+    #Find root mean squared error
+    squared_sum_error = np.sum(np.square(backtested_dataframe["Absoulte Error"]))
+    rmse = np.sqrt(n * squared_sum_error)
+
+    #Find mean forecast error
+    sign_error_mean = np.sum(backtested_dataframe["Sign Error"])
+    mfe = sign_error_mean * n
         
+
+    return mae, rmse, mfe
+
 
 def main():
 
@@ -152,7 +173,12 @@ def main():
     future_forecast, past_days = fit_and_forecast(garch_returns)
 
     #plot_data(past_days, future_forecast)
-    print(expanding_window_testing(backtesting_returns))
+
+    backtest_restuls = expanding_window_testing(backtesting_returns)
+
+    
+    performance_metrics(backtest_restuls)
+
     
     
 if __name__ == "__main__":
