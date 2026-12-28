@@ -34,9 +34,10 @@ def garch_modeling(returns):
     """Function will use the arch library to use ARCH and GARCH models to forecast volatility """
 
     #Scale log returns to a percentage
-    returns['Returns'] *= 100
+    copy = returns.copy()
 
-    garch_model = arch_model(y=returns, mean="Constant", p=1,o=0,q=1)
+    copy["Returns"] *= 100
+    garch_model = arch_model(y=copy, mean="Constant", p=1,o=0,q=1)
 
     return garch_model
 
@@ -122,11 +123,10 @@ def expanding_window_testing(stock):
 
     lst = []
 
-    for i in range(300, 60, -5):
+    for i in range(300, 59, -5):
 
-        results = {}
-    
-        rv,fv,abe = backtest(stock[i])
+        results = {}    
+        rv,fv,abe = backtest(stock[:len(stock)-(i-60)])
 
         results["Iteration"] = i
         results["Realized Variance"] = rv
@@ -152,8 +152,6 @@ def main():
     future_forecast, past_days = fit_and_forecast(garch_returns)
 
     #plot_data(past_days, future_forecast)
-
-    
     print(expanding_window_testing(backtesting_returns))
     
     
