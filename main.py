@@ -102,7 +102,7 @@ def backtest(log_returns):
 
     #Apply garch model, and forecast and fit it
     garch_model = garch_modeling(held_out)
-    forecasted, fitted =  fit_and_forecast(garch_model)
+    forecasted, _ =  fit_and_forecast(garch_model)
 
     #Calculate the relaized movument
     relaized_variance = sum(np.square(isolated_days.values))[0] * 10000
@@ -119,7 +119,11 @@ def backtest(log_returns):
     #Include Benchmark
     benchmark = sum(np.square(held_out.iloc[-60:].values))[0] * 10000
 
-    return relaized_variance, forecasted_variance, absoulte_error, sign_error, benchmark
+    benchmark_abe = relaized_variance - benchmark
+
+    benchmark_sgne = benchmark - relaized_variance
+
+    return relaized_variance, forecasted_variance, absoulte_error, sign_error, benchmark, benchmark_abe, benchmark_sgne
     
 
 def expanding_window_testing(stock):
@@ -131,14 +135,16 @@ def expanding_window_testing(stock):
     for i in range(300, 59, -5):
 
         results = {}    
-        rv,fv,abe,se, bm = backtest(stock[:len(stock)-(i-60)])
+        rv,fv,abe,se, bm, bme, bmse = backtest(stock[:len(stock)-(i-60)])
 
         results["Iteration"] = i
         results["Realized Variance"] = rv
         results["Forecasted Varaince"] = fv
-        results["Absoulte Error"] = abe
-        results["Sign Error"] = se
         results["Benchmark"] = bm
+        results["GARCH Absoulte Error"] = abe
+        results["GARCH Sign Error"] = se
+        results["Benchmark Absoulte Error"] = bme
+        results["Benchmark Sign Error"]
 
         lst.append(results)
 
@@ -149,22 +155,23 @@ def performance_metrics(backtested_dataframe):
 
     """Implement a MAE, RMSE, and MFE to test the performance of the model"""
 
-    #Find mean of the error
+
+    #First we find the metrics for the garch model
+
+    #Find mean of error
     n = 1/len(backtested_dataframe)
     sum_of_error = np.sum(backtested_dataframe["Absoulte Error"])
-    mae = n * sum_of_error
+    g_mae = n * sum_of_error
 
     #Find root mean squared error
     squared_sum_error = np.sum(np.square(backtested_dataframe["Absoulte Error"]))
-    rmse = np.sqrt(n * squared_sum_error)
+    g_rmse = np.sqrt(n * squared_sum_error)
 
     #Find mean forecast error
     sign_error_mean = np.sum(backtested_dataframe["Sign Error"])
-    mfe = sign_error_mean * n
-        
+    g_mfe = sign_error_mean * n
 
-    return mae, rmse, mfe
-
+    
 
 def main():
 
@@ -183,7 +190,6 @@ def main():
 
     performance_metrics(backtest_restuls)
 
-    print(backtest_restuls)
     
     
 if __name__ == "__main__":
