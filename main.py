@@ -1,6 +1,5 @@
 import pandas as pd
 import yfinance as yf
-import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 from arch import arch_model
@@ -10,6 +9,7 @@ def load_stocks():
 
     """Load in SPY via the yfinance, and gather the price history"""
 
+    #Load spy stock through yfinance library
     spy = yf.download("SPY", period = "25y")
 
     return spy[['Close']]
@@ -37,6 +37,8 @@ def garch_modeling(returns):
     copy = returns.copy()
 
     copy["Returns"] *= 100
+
+    #Use arch library to establish the garch(1,1) model
     garch_model = arch_model(y=copy, mean="Constant", p=1,o=0,q=1)
 
     return garch_model
@@ -52,13 +54,18 @@ def fit_and_forecast(garch_returns):
     #Forecast 60 days ahead
     forecast = fitted.forecast(horizon=60)
 
+    #Find the codntional volatiltiy
     condtional_volatility = fitted.conditional_volatility
+
+    #Establish the forecasted variance
     future = forecast.variance
 
+
     origin_date = future.index[-1]
+
     horz = future.shape[1]
     
-    future_dates = x_b = pd.date_range(
+    future_dates = pd.date_range(
             start=origin_date+ pd.Timedelta(days=1), 
             periods=horz, 
             freq="B")
@@ -69,14 +76,18 @@ def fit_and_forecast(garch_returns):
     return time_series_future, condtional_volatility
 
 def plot_data(fitted, forecast):
+    
+    """Plot the historical and forecasted data using matplotlib"""
 
+    #Gather last 25 years and the volatility
     historical_dates = fitted.index
     condtional_volatility = fitted.values
 
+    #Gather the next 60 days and the forecasted volatility of those days
     forecasted_horizion = forecast.index
     forecasted_volatility = np.sqrt(forecast.values)
     
-    
+    #Plot both the past and future dates
     plt.figure(figsize=(10,5))
     plt.plot(historical_dates, condtional_volatility, label = "Historical Volatility", color = "steelblue")
     plt.plot(forecasted_horizion, forecasted_volatility, label="Forecast volatility", color = "darkorange", linestyle ="--")
@@ -116,7 +127,7 @@ def backtest(log_returns):
     #True sign of the opperation
     sign_error = forecasted_variance - relaized_variance
 
-    #Include Benchmark
+    #Calulate benchmark Absoulte Error and Sign Error
     benchmark = sum(np.square(held_out.iloc[-60:].values))[0] * 10000
 
     benchmark_abe = abs(relaized_variance - benchmark)
@@ -130,13 +141,18 @@ def expanding_window_testing(stock):
 
     """We will use the backtest function to implement an expanding window algorthim to test 300 trading days"""
 
+    #Intiliaze list to store every iteration of data
     lst = []
 
+    #Loop from previous days, incrementing back every 5 days (week of trading days)
     for i in range(300, 59, -5):
 
-        results = {}    
+        results = {}   
+
+        #Gather results for each iteration of days 
         rv,fv,abe,se, bm, bme, bmse = backtest(stock[:len(stock)-(i-60)])
 
+        #Store results for iteration
         results["Iteration"] = i
         results["Realized Variance"] = rv
         results["Forecasted Varaince"] = fv
@@ -148,12 +164,19 @@ def expanding_window_testing(stock):
 
         lst.append(results)
 
+    #Convert data into dataframe
     return pd.DataFrame(lst)
 
 
 def performance_metrics(backtested_dataframe):
 
-    """Implement a MAE, RMSE, and MFE to test the performance of the model"""
+    """Test the performance of both the GARCH model and historical benchmark. Will use the following 3 metrics:
+        
+        1. Mean of error (MAE)
+        2. Root mean squared error (RMSE)
+        3. Mean forecast error (MFE)
+
+    """
 
     n = 1/len(backtested_dataframe)
 
@@ -172,7 +195,7 @@ def performance_metrics(backtested_dataframe):
     g_mfe = g_sign_error_mean * n
 
     #Secondly, find the metrics for the benchmark model
-    
+
     b_sum_of_error = np.sum(backtested_dataframe["Benchmark Absoulte Error"])
     b_mae = n * b_sum_of_error
 
@@ -182,20 +205,21 @@ def performance_metrics(backtested_dataframe):
     b_sign_error_mean = np.sum(backtested_dataframe["Benchmark Sign Error"])
     b_mfe = b_sign_error_mean * n
 
+
+    #Store all results in a pandas dataframe for analyzation
     metrics = pd.DataFrame()
 
     metrics.index = ["MAE", "RMSE", "MFE"]
     metrics["GARCH"] = [g_mae, g_rmse, g_mfe]
     metrics["Benchmark"] = [b_mae, b_rmse, b_mfe]
    
-
     return metrics
     
-
 def main():
 
     stocks = load_stocks()
 
+    #Calculate log returns and save a copy for backtesting
     log_returns = returns_calculation(stocks)
     backtesting_returns = log_returns.copy()
 
@@ -203,13 +227,13 @@ def main():
 
     future_forecast, past_days = fit_and_forecast(garch_returns)
 
-    #plot_data(past_days, future_forecast)
+    #Plot the forecast and hisotorical data
+    plot_data(past_days, future_forecast)
 
     backtest_restuls = expanding_window_testing(backtesting_returns)
 
     metrics_dateframe = performance_metrics(backtest_restuls)
 
-    print(metrics_dateframe)
     
 if __name__ == "__main__":
 
