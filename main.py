@@ -155,22 +155,41 @@ def performance_metrics(backtested_dataframe):
 
     """Implement a MAE, RMSE, and MFE to test the performance of the model"""
 
+    n = 1/len(backtested_dataframe)
 
     #First we find the metrics for the garch model
 
     #Find mean of error
-    n = 1/len(backtested_dataframe)
-    sum_of_error = np.sum(backtested_dataframe["Absoulte Error"])
-    g_mae = n * sum_of_error
+    g_sum_of_error = np.sum(backtested_dataframe["GARCH Absoulte Error"])
+    g_mae = n * g_sum_of_error
 
     #Find root mean squared error
-    squared_sum_error = np.sum(np.square(backtested_dataframe["Absoulte Error"]))
-    g_rmse = np.sqrt(n * squared_sum_error)
+    g_squared_sum_error = np.sum(np.square(backtested_dataframe["GARCH Absoulte Error"]))
+    g_rmse = np.sqrt(n * g_squared_sum_error)
 
     #Find mean forecast error
-    sign_error_mean = np.sum(backtested_dataframe["Sign Error"])
-    g_mfe = sign_error_mean * n
+    g_sign_error_mean = np.sum(backtested_dataframe["GARCH Sign Error"])
+    g_mfe = g_sign_error_mean * n
 
+    #Secondly, find the metrics for the benchmark model
+    
+    b_sum_of_error = np.sum(backtested_dataframe["Benchmark Absoulte Error"])
+    b_mae = n * b_sum_of_error
+
+    b_squared_sum_error = np.sum(np.square(backtested_dataframe["Benchmark Absoulte Error"]))
+    b_rmse = np.sqrt(n*b_squared_sum_error)
+
+    b_sign_error_mean = np.sum(backtested_dataframe["Benchmark Sign Error"])
+    b_mfe = b_sign_error_mean * n
+
+    metrics = pd.DataFrame()
+
+    metrics.index = ["MAE", "RMSE", "MFE"]
+    metrics["GARCH"] = [g_mae, g_rmse, g_mfe]
+    metrics["Benchmark"] = [b_mae, b_rmse, b_mfe]
+   
+
+    return metrics
     
 
 def main():
@@ -188,9 +207,9 @@ def main():
 
     backtest_restuls = expanding_window_testing(backtesting_returns)
 
-    performance_metrics(backtest_restuls)
+    metrics_dateframe = performance_metrics(backtest_restuls)
 
-
+    print(metrics_dateframe)
     
 if __name__ == "__main__":
 
