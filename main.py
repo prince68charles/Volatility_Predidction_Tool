@@ -119,7 +119,7 @@ def backtest(log_returns):
     #Include Benchmark
     benchmark = sum(np.square(held_out.iloc[-60:].values))[0] * 10000
 
-    benchmark_abe = relaized_variance - benchmark
+    benchmark_abe = abs(relaized_variance - benchmark)
 
     benchmark_sgne = benchmark - relaized_variance
 
@@ -144,7 +144,7 @@ def expanding_window_testing(stock):
         results["GARCH Absoulte Error"] = abe
         results["GARCH Sign Error"] = se
         results["Benchmark Absoulte Error"] = bme
-        results["Benchmark Sign Error"]
+        results["Benchmark Sign Error"] = bmse
 
         lst.append(results)
 
@@ -190,7 +190,7 @@ def main():
 
     performance_metrics(backtest_restuls)
 
-    
+
     
 if __name__ == "__main__":
 
